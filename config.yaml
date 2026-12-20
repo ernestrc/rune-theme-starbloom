@@ -1,0 +1,378 @@
+gui:
+  default_theme: starbloom
+  themes:
+    starbloom:
+      background: '#0c1015'
+      focus_background: '#131b24'
+      foreground: '#e1e4e6'
+      cursor: '#a6d6f1'
+      black: '#141c24'
+      gray: '#374553'
+      silver: '#a2b0bb'
+      white: '#f7f2e7'
+      navy: '#497996'
+      blue: '#98c9e6'
+      purple: '#b1acdc'
+      fuchsia: '#d4b5c5'
+      teal: '#74aea9'
+      aqua: '#a6d6f1'
+      green: '#90b89f'
+      lime: '#bbceac'
+      olive: '#d79f72'
+      yellow: '#e5ca97'
+      maroon: '#b96262'
+      red: '#ef9086'
+  quick_menu:
+    - title: Command Prompt
+      command: "echo {prompt}"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/wand.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/wand.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/wand.png
+    - title: Open Project
+      command: "workspaceopen"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/folder.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/folder.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/folder.png
+    - title: File Explorer
+      command: "fexplorer"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/map.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/map.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/map.png
+    - title: New Terminal
+      command: "terminalnewtab"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/terminal.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/terminal.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/terminal.png
+    - title: Split Left
+      command: "windownew left"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/left.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/left.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/left.png
+    - title: Split Right
+      command: "windownew right"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/right.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/right.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/right.png
+    - title: Split Up
+      command: "windownew up"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/up.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/up.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/up.png
+    - title: Split Down
+      command: "windownew down"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/down.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/down.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/down.png
+    - title: Toggle Maximize
+      command: "windowtogglemaximize"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/expand.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/expand.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/expand.png
+    - title: New Worktree
+      command: "echo {prompt}worktreenew<space>"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/tree.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/tree.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/tree.png
+    - title: Agent
+      command: "agent"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/fairy.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/fairy.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/fairy.png
+    - title: Find File
+      command: "searchfile"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/file.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/file.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/file.png
+    - title: Find in Files
+      command: "searchtext"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/text.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/text.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/text.png
+    - title: Find Definition
+      command: "echo {prompt}lsp<space>definition<space>"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/book.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/book.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/book.png
+    - title: Console
+      command: "console help"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/bolt.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/bolt.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/bolt.png
+    - title: Settings
+      command: "config"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/gear.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/gear.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/gear.png
+    - title: Rune Help
+      command: "help"
+      sprite:
+        idle: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/idle/help.png
+        hover: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/hover/help.png
+        pressed: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quickmenu/pressed/help.png
+
+browser:
+  union_frames: false
+  focus_tab_highlight_char: ''
+  focus_tab_attr: {fg: '#f7f2e7', bg: default, flags: bold}
+  non_focus_tab_attr: {fg: '#acb7c3', bg: default}
+  focus_tab_icon_attr: {fg: '#c1e4f8', bg: default}
+  non_focus_tab_icon_attr: {fg: '#8798a6', bg: default}
+  hover_tab_attr: {fg: '#ffffff', bg: default}
+  tab_images: &plates
+    outset: {sides: 2}
+    shader: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/enamel.kage
+    uniforms: {Insets: [15, 9, 11, 5]}
+  prompt:
+    background_attr: {bg: default}
+    text_attr: {fg: '#e1e4e6', bg: default}
+    highlight_attr: {fg: '#f7f2e7', bg: '#2c455d'}
+    hover_attr: {fg: '#ffffff', bg: '#304960'}
+    clicked_attr: {fg: '#ffffff', bg: '#152637'}
+    images:
+      <<: *plates
+      outset: {sides: 1, top: 1, bottom: 1}
+      uniforms: {Insets: [6, 23, 6, 23]}
+  window_manager:
+    frame: true
+    background_attr: {bg: '#0c1015'}
+    focus_background_attr: {bg: '#131b24'}
+    frame_attr: {fg: '#72797f', bg: default}
+    focus_frame_attr: {fg: '#e5ca97', bg: default}
+    frame_charset: &binding
+      graphics:
+        corner_width: 9
+        corner_height: 1
+        shader: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/silver.kage
+    focus_frame_charset: *binding
+    floating_frame_charset: *binding
+    focus_floating_frame_charset: *binding
+    close_icon_attr: {fg: '#d4c5a6', bg: default}
+    window_bar_charset:
+      graphics:
+        corner_width: 1
+        outset: {top: 0, bottom: 0, sides: 0, inward: 0, horizontal_top: 0}
+        left: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/rail.kage#End=-1
+        horizontal: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/rail.kage
+        right: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/rail.kage#End=1
+    scroll_bar_attr: {fg: '#a6d6f1', bg: default}
+    scroll_bar_charset:
+      graphics:
+        mode: replace
+        outset: {left: 1}
+        uniforms: {RightRail: 1}
+        top_char: &st file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/gauge.kage#Vertical=1&End=-1
+        middle_char: &sm file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/gauge.kage#Vertical=1
+        bottom_char: &sb file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/gauge.kage#Vertical=1&End=1
+        hover_top_char: *st
+        hover_middle_char: *sm
+        hover_bottom_char: *sb
+
+workspace:
+  focus_tab_highlight_char: ''
+  tab_images:
+    <<: *plates
+    uniforms: {Insets: [13, 5, 13, 6]}
+  wallpaper_background_attr: {bg: '#0c1015'}
+  focus_wallpaper_background_attr: {bg: '#131b24'}
+  wallpaper_image: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/regent.png
+  focus_wallpaper_image: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/regent.png
+  wallpaper_shader: &sky
+    shader: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/vesper.kage
+    duration: 42s
+    fps: 24
+    animate: true
+    under_frame: true
+    images:
+      imageSrc1: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/citadel.png
+      imageSrc2: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/storm.png
+    uniforms: &twilight
+      Zenith: '#101c2b'
+      Horizon: '#f7d8ad'
+      Veil: '#a5b7ca'
+      Sun: '#ffe1b3'
+      LightLift: [0, 0]
+      FocusLightLift: [2, 0]
+      Light: 0.92
+  focus_wallpaper_shader:
+    <<: *sky
+    uniforms:
+      <<: *twilight
+      Light: 1
+
+command:
+  frame_charset: *binding
+  frame_attr: {fg: '#e5ca97', bg: default}
+  element_attr: {fg: '#bdccd5', bg: '#16202a'}
+  focus_element_attr: {fg: '#f7f2e7', bg: '#284156'}
+  matched_text_attr: {fg: '#a6d6f1', flags: bold}
+  separator_charset:
+    graphics:
+      outset: {top: 0, bottom: 0, inward: 3}
+      uniforms: {Paper: '#16202a'}
+      left: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quill.kage#End=-1
+      horizontal: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quill.kage
+      right: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/quill.kage#End=1
+
+notifications:
+  attr: {fg: '#f0ede6', bg: &notice_ink '#0b1520'}
+  background_attr: {bg: *notice_ink}
+  frame_charset:
+    graphics:
+      corner_width: 8
+      corner_height: 1
+      shader: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/inkwell.kage
+  progress_format:
+    graphics:
+      uniforms: {Paper: *notice_ink}
+      start: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/hourglass.kage#End=-1
+      current: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/hourglass.kage
+      current_tip: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/hourglass.kage#Tip=1
+      remain: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/hourglass.kage#Empty=1
+      end: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/hourglass.kage#Empty=1&End=1
+
+program_status:
+  marker: ' '
+  sidebar_margin: {top: 0, left: 0, right: 3, bottom: 0}
+  sidebar_attr: {fg: '#c0cad4', bg: '#0f161d'}
+  selected_attr: &selected {fg: '#f7f2e7', bg: '#2a4258'}
+  hover_attr: &hover {fg: '#f7f2e7', bg: '#314a61'}
+  focus:
+    sidebar_attr: {fg: '#d0dae2', bg: '#192430'}
+    selected_attr: *selected
+    hover_attr: *hover
+  workspace_attr: {fg: '#b0bfcd', bg: default}
+  workspace_highlight_attr: {fg: '#f7f2e7', bg: default}
+  placeholder_attr: {fg: '#adb9c3', bg: default}
+  more_below_attr: {fg: '#e5ca97', bg: default}
+  images:
+    <<: *plates
+    outset: {top: 1, bottom: 1, sides: 2}
+    uniforms: {Insets: [20, 26, 20, 26]}
+  divider_charset:
+    graphics:
+      vertical: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/gauge.kage#Vertical=1&Empty=1
+  progress_label_attr: {fg: '#f7f2e7', bg: default}
+  progress_done_attr: {fg: '#a6d6f1'}
+  progress_remaining_attr: {fg: '#384853'}
+  progress_remaining_selected_attr: {fg: '#516573'}
+  progress_bar_graphics:
+    left: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/gauge.kage#End=-1
+    filled: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/gauge.kage
+    empty: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/gauge.kage#Empty=1
+    right: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/gauge.kage#Empty=1&End=1
+
+editor:
+  status_bar:
+    # Rune supplies black text on a mode colour. Reverse just the mode,
+    # matching the bar to the palette's black so there is no badge.
+    background_attr: {fg: '#b6c1ca', bg: black}
+    foreground_error_attr: {fg: '#ef9086'}
+    layout: '{{ .Image | src "file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/status/binding.kage" | width "100%" | height 1 | reserve 0 | x_offset "50%" | fit "fill" | z_index 0 | alt "" }}{{ .Image | src "file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/status/shield-edge.png" | width 28 | height 3 | reserve 0 | x_offset "100%" | fit "fill" | overflow | z_index 1 | alt "" }}{{ .Image | src "file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/status/crown.png" | width 14 | height 3 | reserve 5 | x_offset 7 | fit "fill" | overflow | z_index 1 | alt "" }} {{ .Status | bold | fg "black" | bg "#e5ca97" | reverse }}  {{ .Filepath | fg "#e5dfd1" }}   {{ .GitShortRef | fg "#9daebd" }}  +{{ .GitDiffAdd | fg "#a1c5b0" }}  −{{ .GitDiffDel | fg "#e69c96" }}{{ .ShiftRight }}{{ .Language | fg "#a3bed4" }}  {{ .CursorLine | fg "#a6d6f1" }}:{{ .CursorColumn | fg "#a6d6f1" }}      '
+    focus:
+      background_attr: {fg: '#e2e5e8', bg: black}
+
+extensions:
+  rune-agent:
+    config:
+      background_attr: {bg: default}
+      user_msg_attr: {fg: '#efece5', bg: '#233241'}
+      user_msg_background_attr: {bg: '#233241'}
+      assistant_msg_attr: {fg: '#d2dae0', bg: default}
+      # The writing well has its own trim. Keep the text cells and the
+      # inside of the frame on the same ink colour, including empty lines.
+      input_box_attr: {fg: '#f0ede6', bg: &ink '#0b1520'}
+      input_box_placeholder_attr: {fg: '#93a9ba', bg: *ink}
+      input_background_color: *ink
+      input_box_frame_attr: {fg: '#829dae', bg: default}
+      input_box_frame_charset:
+        graphics:
+          corner_width: 8
+          corner_height: 1
+          shader: file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/inkwell.kage
+      completion_matched_text_attr: {fg: '#a6d6f1', flags: bold}
+      completion_focus_element_attr: {fg: '#f7f2e7', bg: '#284156'}
+      completion_element_attr: {fg: '#bdccd5', bg: '#16202a'}
+      status_bar:
+        background_attr: {fg: '#b6c1ca', bg: '#121b24'}
+        # Only the last four columns of the shield are solid. Let the gauge
+        # run under its rails without a spacer before the image.
+        layout: '{{ .Image | src "file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/status/binding.kage#RightReserve=4" | width "100%" | height 1 | reserve 0 | x_offset "50%" | fit "fill" | z_index 0 | alt "" }}{{ .Image | src "file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/status/crown.png" | width 14 | height 3 | reserve 5 | x_offset 7 | fit "fill" | overflow | z_index 1 | alt "" }} {{ .Spinner }} {{ .Status | bold }} {{ .Model | fg "#e5dfd1" }} {{ .Effort }}  {{ .Speed }}  max {{ .MaxTokens }}{{ .ShiftRight }}{{ .Conversation | fg "#d8c6a5" }}   {{ .CachePct | fg "#a1c5b0" }}  {{ .Elapsed | fg "#a6d6f1" }}  {{ .ContextGauge }}{{ .Image | src "file://$RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/status/shield.png" | width 16 | height 3 | reserve 4 | x_offset -4 | fit "fill" | overflow | z_index 1 | alt "" }}'
+        gauge_width: 14
+        gauge_empty_attr: {fg: '#d3e2ed', bg: '#263b4d'}
+        context_gauge_fill_attrs:
+          - {fg: '#0b1520', bg: '#92c9e6'}
+          - {fg: '#0b1520', bg: '#e5ca97'}
+          - {fg: '#0b1520', bg: '#ef9086'}
+        status:
+          IDLE:
+            attr: {fg: '#c0cdd8', bg: '#121b24'}
+            animation: {ch: '◇', attr: {fg: '#e5ca97'}}
+          SENDING: &working
+            attr: {fg: '#c5e2f5', bg: '#121b24'}
+            animation: {ch: '·✧✦✶✦✧', attr: {fg: '#e5ca97'}}
+          REASONING: *working
+          RECEIVING: *working
+          EXECUTING: *working
+          COMPACTING: *working
+          ASKING:
+            attr: {fg: '#e5ca97', bg: '#121b24'}
+            animation: {ch: '?', attr: {fg: '#e5ca97'}}
+          ERROR:
+            attr: {fg: '#ef9086', bg: '#121b24'}
+            animation: {ch: '!', attr: {fg: '#ef9086'}}
+
+animations:
+  screensaver:
+    enabled: true
+    idle_timeout: 5m
+    duration: 48s
+    fps: 24
+    time_shader: loop
+    shaders:
+      - shader: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/astral-tide.kage
+        fallback: false
+  loading_workspace:
+    enabled: true
+    duration: 360ms
+    shader: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/vigil.kage
+  open_workspace:
+    enabled: true
+    duration: 720ms
+    shader: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/veil.kage
+  command_prompt:
+    enabled: true
+    shader: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/firefly.kage
+    loop: 5200ms
+    color: '#a6d6f1'
+    uniforms: {LeftEdge: 5, Top: 5, RightEdge: 5, Bottom: 5, Color: '#a6d6f1'}
+  active_content_tab: &fireflies
+    enabled: true
+    shader: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/firefly.kage
+    fps: 30
+    loop: 2700ms
+    outset: 2
+    fallback: shine
+    uniforms: {LeftEdge: 15, Top: 9, RightEdge: 11, Bottom: 5, Color: '#a6d6f1'}
+  active_workspace_tab:
+    <<: *fireflies
+    uniforms: {LeftEdge: 13, Top: 5, RightEdge: 13, Bottom: 6, Color: '#a6d6f1'}
+  cursor:
+    enabled: true
+    duration: 280ms
+    shader: $RUNE_DATADIR/lib/$RUNE_PKG_ID/assets/pixie.kage

@@ -1,0 +1,54 @@
+//kage:unit pixels
+
+// Rune replaces the lower edge of the Inkwell frame while a timer is
+// running. Each end gets only one cell, including the turn into the side.
+package main
+
+var Resolution vec2
+var CellSize vec2
+var End float
+var Empty float
+var Tip float
+var Paper vec4
+var Progress float
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	u := CellSize.y/34
+	aa := 0.65/u
+	// Signed distances from the same cell centre lines as inkwell.kage.
+	p := (dstPos.xy-Resolution*0.5)/u
+	y := -p.y
+	d := y
+	foot := 1.0
+	if End != 0 {
+		x := -End*p.x
+		r := min(12,CellSize.x/(2*u))
+		d = min(x,y)
+		if max(x,y) < r { d = r-length(vec2(x,y)-r) }
+		foot = smoothstep(0,r,x)
+	}
+	inside := Paper*smoothstep(-aa,aa,d)
+	shade := (1-smoothstep(0,6,d))*(0.62-0.44*foot)
+	base := vec4(inside.rgb*(1-shade),inside.a)
+	// Keep one continuous rail: only its light changes at the moving jewel.
+	amount := 1-Empty
+	if Tip > 0 { amount = 1-smoothstep(-1,1,p.x) }
+	ice := vec3(0.61,0.82,0.96)
+	steel := mix(vec3(0.21,0.28,0.34),vec3(0.37,0.51,0.61),foot)
+	steel *= 0.89*(0.60+0.40*foot)
+	light := amount*foot
+	base = mix(base,vec4(ice,1),0.18*light*exp(-abs(d)*0.44))
+	line := 1-smoothstep(0.03,1.30*aa+0.25+light,abs(d))
+	base = mix(base,vec4(mix(steel,ice,light),1),line)
+	if Tip == 0 { return base }
+
+	// Scale the moonstone to the tip cell so the facets never repeat or clip.
+	x := p.x*14*u/Resolution.x
+	stone := abs(y)+abs(x)*0.92
+	shine := 0.5+0.5*cos(6.2831853*Progress)
+	metal := vec3(0.93,0.83,0.66)
+	base = mix(base,vec4(metal,1),1-smoothstep(5.5-aa,5.5+aa,stone))
+	base = mix(base,vec4(0.04,0.08,0.12,1),1-smoothstep(3.9,5,stone))
+	gem := ice*(0.71+0.33*shine+0.14*y)
+	return mix(base,vec4(gem,1),1-smoothstep(2.4,3.5,stone))
+}

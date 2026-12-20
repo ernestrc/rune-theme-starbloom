@@ -1,0 +1,18 @@
+//kage:unit pixels
+
+// Freeze the old workspace behind a blue-steel veil while loading.
+package main
+
+var Progress float
+var Resolution vec2
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	c := imageSrc0At(srcPos)
+	uv := dstPos.xy/Resolution
+	r := length(uv-vec2(0.34,0.36))
+	k := smoothstep(0,1,Progress)
+	l := dot(c.rgb,vec3(0.25,0.63,0.12))
+	blue := vec3(0.042,0.072,0.105)+vec3(0.27,0.34,0.41)*l
+	blue *= 1.14-0.81*r
+	return mix(c,vec4(blue,1),k)
+}

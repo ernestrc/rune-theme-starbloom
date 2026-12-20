@@ -1,0 +1,53 @@
+//kage:unit pixels
+
+// Paired glints on the actual chamfered lip, never the surrounding cells.
+package main
+
+var Progress float
+var Resolution vec2
+var CellSize vec2
+var Tab vec4
+var LeftEdge float
+var RightEdge float
+var Top float
+var Bottom float
+var Color vec4
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	base := imageSrc0At(srcPos)
+	unit := CellSize.y/34
+	lo := vec2(LeftEdge,Top)*unit
+	hi := Resolution-vec2(RightEdge,Bottom)*unit
+	cut := 10.0
+	lip := 0.0
+	if Tab.z > Tab.x {
+		// Tab already includes the plate's padding. Apply the same insets
+		// as enamel.kage inside it, not inside the animation's extra cells.
+		lo += Tab.xy
+		hi = Tab.zw-vec2(RightEdge,Bottom)*unit
+		cut = 6
+		lip = 1.22
+	}
+	size := (hi-lo)/unit
+	p := (dstPos.xy-lo)/unit
+	q := min(p,size-p)
+	if min(q.x,q.y) > 14 { return base }
+	d := min(min(q.x,q.y),(q.x+q.y-cut)*0.7071)
+	if d < -0.5 { return base }
+	// Sweep opposite rails in opposite directions. Ease off before the
+	// mitres instead of shining past the end of the plate.
+	x := mix(p.x,size.x-p.x,step(size.y*0.5,p.y))
+	span := min(104,size.x*0.35)
+	pos := (x+span-Progress*(size.x+2*span))/max(span,1)
+	ambient := 0.0
+	if Tab.z > Tab.x {
+		phase := 6.2831853*Progress
+		centre := size.x*(0.5+0.38*sin(phase))
+		pos = (x-centre)/max(span,1)
+		ambient = 0.21+0.06*cos(phase*2)
+	}
+	beam := (1-smoothstep(0,1,abs(pos)))*smoothstep(1,cut+4,q.x)
+	rim := exp(-abs(d-lip)*0.75)
+	light := ambient*rim+beam*(0.66*rim+0.22*exp(-abs(d-lip)*0.20))
+	return vec4(min(vec3(base.a),base.rgb+Color.rgb*light),base.a)
+}

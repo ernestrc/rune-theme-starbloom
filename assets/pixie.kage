@@ -1,0 +1,30 @@
+//kage:unit pixels
+
+// A ribbon and scattered sparks on large cursor jumps only.
+package main
+
+var PreviousCursor vec4
+var Cursor vec4
+var Time float
+var Duration float
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	base := imageSrc0At(srcPos)
+	start := PreviousCursor.xy+0.5*PreviousCursor.zw
+	end := Cursor.xy+0.5*Cursor.zw
+	r := max(1,Cursor.w)
+	v := end-start
+	t := clamp(Time/Duration,0,1)
+	p := dstPos.xy-start
+	s := clamp(dot(p,v)/max(dot(v,v),1),0,1)
+	q := (p-v*s)/r
+	if dot(q,q)>1 || s<t-0.15 { return base }
+	d := length(q)
+	trail := exp(-d*17)*smoothstep(t-0.15,t+0.23,s)
+	z := p/r
+	h := fract(sin(dot(floor(z),vec2(23.1,62.2)))*3121.4)
+	a := abs(fract(z)-0.5+(h-0.5)*0.53)
+	dust := (1-smoothstep(0,0.004,a.x*a.y+0.1*dot(a,a)))*(1-d)*h
+	glow := (vec3(0.59,0.76,0.91)*trail+vec3(0.63,0.58,0.5)*max(dust,0))*(1-t)*0.71
+	return vec4(min(vec3(1),base.rgb+glow),min(1,base.a+max(glow.r,glow.g)))
+}

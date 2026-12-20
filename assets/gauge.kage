@@ -1,0 +1,46 @@
+//kage:unit pixels
+
+// A continuous glass tube. Orient along the scroll axis or the progress axis.
+package main
+
+var Resolution vec2
+var CellSize vec2
+var Hovered float
+var Focused float
+var Vertical float
+var End float
+var Empty float
+var RightRail float
+
+// Scrollbar cells replace the window edge. Match silver.kage's straight
+// rail from the outer edge, independent of the thumb outset and hover.
+func rightRail(inset float) vec4 {
+	d := inset-5
+	metal := mix(vec3(0.30,0.33,0.36),vec3(0.61,0.62,0.59),Focused)
+	shaft := 1-smoothstep(0,1.8,abs(d+0.38))
+	groove := 1-smoothstep(0,1.5,abs(d-2.6))
+	line := vec3(0.026,0.038,0.054)+shaft*metal+groove*metal*0.36
+	return vec4(line,1)*(1-smoothstep(3,4.2,abs(d-0.7)))
+}
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	p := dstPos.xy
+	s := Resolution
+	if Vertical > 0 { p = p.yx; s = s.yx }
+	u := CellSize.y/34
+	if End > 0 { p.x = s.x-p.x }
+	dx := 0.0
+	if End != 0 { dx = max(0,6-p.x/u) }
+	y := (p.y-0.5*s.y)/u
+	r := abs(y)+dx
+	c := mix(vec3(0.14,0.21,0.30),vec3(0.54,0.69,0.77),0.55-0.15*y)
+	c += 0.22*(1-smoothstep(0.0,1.5,abs(y+1.35)))
+	c = mix(c,vec3(0.13,0.18,0.22),Empty)
+	c = mix(c,vec3(0.57,0.56,0.51),smoothstep(2,3,r))
+	c *= (0.74+0.26*Focused+0.24*Hovered)
+	thumb := vec4(c,1)*(1-smoothstep(3.1,4.6,r))
+	if RightRail > 0 {
+		return thumb + rightRail((Resolution.x-dstPos.x)/u)*(1-thumb.a)
+	}
+	return thumb
+}

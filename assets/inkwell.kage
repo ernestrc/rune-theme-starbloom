@@ -1,0 +1,62 @@
+//kage:unit pixels
+
+// Vesper's writing well. All eight pieces share one profile; the accents
+// live entirely in the lower margin, away from the caret and completions.
+package main
+
+var CellSize vec2
+var Resolution vec2
+var InsideColor vec4
+var OutsideSides int
+var Focused float
+var Progress float
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	unit := CellSize.y/34
+	aa := 0.65/unit
+	p := dstPos.xy
+	bottom := OutsideSides/4%2 == 1
+	// Distances inward from the centre lines. Missing axes are straight.
+	q := vec2(1000)
+	if OutsideSides%2 == 1 { q.y = p.y-CellSize.y/2 }
+	if bottom { q.y = Resolution.y-p.y-CellSize.y/2 }
+	if OutsideSides/2%2 == 1 { q.x = Resolution.x-p.x-CellSize.x/2 }
+	if OutsideSides/8%2 == 1 { q.x = p.x-CellSize.x/2 }
+	q /= unit
+	r := 12.0
+	d := min(q.x,q.y)
+	if max(q.x,q.y) < r { d = r-length(q-r) }
+
+	// Soft inner shadow and a narrow steel lip. Fade the lower highlight
+	// around the curve so each upright stays identical on multiline input.
+	foot := 0.0
+	if bottom { foot = smoothstep(0,r,q.x) }
+	ice := vec3(0.61,0.82,0.96)
+	steel := mix(vec3(0.21,0.28,0.34),vec3(0.37,0.51,0.61),foot)
+	steel *= (0.89+0.21*Focused)*(0.60+0.40*smoothstep(0,r,q.x))
+	inside := InsideColor*smoothstep(-aa,aa,d)
+	shade := (1-smoothstep(0,6,d))*(0.62-0.44*foot)
+	base := vec4(inside.rgb*(1-shade),inside.a)
+	line := 1-smoothstep(0.03,1.30*aa+0.25,abs(d))
+	base = mix(base,vec4(steel,1),line)
+	if !bottom || q.x > 90 { return base }
+
+	// A pair of engraved leaves on either side of a lenticular moonstone.
+	x := q.x-35
+	y := q.y
+	t := abs(x)/45
+	leaf := max(0,1-t)
+	bow := 8*leaf*leaf
+	quill := abs(y+bow)-leaf*1.45
+	metal := mix(vec3(0.50,0.45,0.37),vec3(0.93,0.83,0.66),leaf)
+	stem := smoothstep(6,16,q.x)*(1-smoothstep(36,45,abs(x)))
+	shine := 0.5+0.5*cos(6.2831853*Progress)
+	reflection := stem*exp(-abs(y)*0.27)*(0.16+0.14*shine)
+	base = mix(base,vec4(ice,1),reflection)
+	base = mix(base,vec4(metal,1),stem*(1-smoothstep(-aa,aa,quill)))
+	stone := abs(y)+abs(x)*0.49
+	base = mix(base,vec4(metal,1),1-smoothstep(5.5-aa,5.5+aa,stone))
+	base = mix(base,vec4(0.04,0.08,0.12,1),1-smoothstep(3.9,5,stone))
+	gem := ice*(0.71+0.33*shine+0.14*y)
+	return mix(base,vec4(gem,1),1-smoothstep(2.4,3.5,stone))
+}

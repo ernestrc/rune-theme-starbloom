@@ -1,0 +1,38 @@
+//kage:unit pixels
+
+// Recessed steel, a hairline bevel and one moving reflection under the label.
+package main
+
+var Resolution vec2
+var CellSize vec2
+var Selected float
+var Focused float
+var Hovered float
+var Pressed float
+var Progress float
+var Insets vec4 // left, top, right, bottom in 34ths of a row
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	u := CellSize.y/34
+	aa := 0.78/u
+	box := Resolution/u-Insets.xy-Insets.zw
+	p := dstPos.xy/u-Insets.xy
+	p.y -= 2*Pressed
+	q := abs(p-box*0.5)-box*0.5
+	d := max(max(q.x,q.y),(q.x+q.y+6)*0.7071)
+	if d > aa { return vec4(0) }
+	y := clamp(p.y/box.y,0,1)
+	strong := max(Selected,Hovered)
+	face := mix(vec3(0.08,0.10,0.13),vec3(0.13,0.21,0.29),strong)
+	face += 0.049*(1-y)*(1-2*Pressed)+0.04*Hovered+0.012*Focused
+	face += 0.007*sin(p.y*1.6+sin(p.x*0.15))
+	rim := mix(vec3(0.27,0.29,0.31),vec3(0.73,0.70,0.62),strong)
+	rim *= 0.92-0.42*y+0.11*Hovered
+	face = mix(face,vec3(0.034,0.051,0.063),smoothstep(-4,-2,d))
+	face = mix(face,rim,1-smoothstep(0.2,1.55,abs(d+1.22)))
+	cx := p.x/box.x-0.5
+	light := exp(-cx*cx*13)*(0.81+0.19*cos(6.2831853*Progress+cx*6))
+	face += vec3(0.46,0.73,0.94)*strong*light*exp((p.y-box.y+1)*0.22)
+	face *= 1-0.26*Pressed
+	return vec4(face,1)*(1-smoothstep(-aa,aa,d))
+}

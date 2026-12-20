@@ -1,0 +1,24 @@
+//kage:unit pixels
+
+// Floating title bar. End is -1/0/1.
+package main
+
+var Resolution vec2
+var CellSize vec2
+var End float
+var Focused float
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	u := CellSize.y/34
+	x := dstPos.x/u
+	if End > 0 { x = (Resolution.x-dstPos.x)/u }
+	if End == 0 { x = 1000 }
+	y := dstPos.y/u
+	metal := mix(vec3(0.37,0.41,0.46),vec3(0.68,0.66,0.61),Focused)
+	d := min(x-5,y-5)
+	d = min(d,(x+y-17)*0.7071)
+	face := mix(vec3(0.14,0.18,0.22),vec3(0.05,0.075,0.1),y/34)
+	face += Focused*vec3(0.04,0.06,0.09)
+	face = mix(face,metal,1-smoothstep(0.0,1.65,min(abs(d),abs(y-32))))
+	return vec4(face,1)*smoothstep(-2.2,-0.6,d)
+}

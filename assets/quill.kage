@@ -1,0 +1,39 @@
+//kage:unit pixels
+
+// Three-way joints between the prompt frame and the help divider.
+package main
+
+var Resolution vec2
+var CellSize vec2
+var End float
+var Paper vec4
+var Progress float
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	u := CellSize.y/34
+	aa := 0.6/u
+	x := dstPos.x/u
+	if End > 0 { x = (Resolution.x-dstPos.x)/u }
+	if End == 0 { x = 200 }
+	y := abs(dstPos.y/u-17)
+	ink := vec3(0.026,0.038,0.054)
+	metal := vec3(0.41,0.45,0.48)
+	base := Paper*smoothstep(4,6,x)
+	if End != 0 {
+		shaft := 1-smoothstep(0,1.8,abs(x-4.62))
+		groove := 1-smoothstep(0,1.5,abs(x-7.6))
+		base = mix(base,vec4(ink+metal*(shaft+groove*0.36),1),1-smoothstep(3,4.2,abs(x-5.7)))
+	}
+	line := max(5-x,y-0.77)
+	base = mix(base,vec4(metal,1),1-smoothstep(-aa,aa,line))
+	if x > 54 { return base }
+	stem := abs(x-23)*0.13+y-2.95
+	leaf := abs(y-5.8*pow(max(0,1-x/47),2))-0.66
+	trim := max(7-x,min(stem,leaf))
+	base = mix(base,vec4(0.73,0.67,0.54,1),1-smoothstep(-aa,aa,trim))
+	stone := abs(x-9)*0.74+y
+	base = mix(base,vec4(ink,1),1-smoothstep(5,7,stone))
+	base = mix(base,vec4(0.81,0.76,0.65,1),1-smoothstep(4.5,5.5,stone))
+	shine := 0.78+0.22*cos(Progress*12.56637)
+	return mix(base,vec4(vec3(0.54,0.83,1)*shine,1),1-smoothstep(1.7,3.8,stone))
+}

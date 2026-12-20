@@ -1,0 +1,101 @@
+//kage:unit pixels
+
+// Vesper — three painted depth planes, a break in the weather and airborne ash.
+package main
+
+var Resolution vec2
+var CellSize vec2
+var Progress float
+var Focused float
+var Zenith vec4
+var Horizon vec4
+var Veil vec4
+var Sun vec4
+var Light float
+var LightLift vec2
+var FocusLightLift vec2
+
+func regent(uv vec2) vec4 {
+	p := uv*imageSrc0Size()-0.5
+	f := fract(p)
+	p = floor(p)+0.5
+	a := mix(imageSrc0At(p),imageSrc0At(p+vec2(1,0)),f.x)
+	b := mix(imageSrc0At(p+vec2(0,1)),imageSrc0At(p+1),f.x)
+	return mix(a,b,f.y)
+}
+
+func ridge(uv vec2) vec4 {
+	p := uv*imageSrc1Size()-0.5
+	f := fract(p)
+	p = floor(p)+0.5
+	a := mix(imageSrc1At(p),imageSrc1At(p+vec2(1,0)),f.x)
+	b := mix(imageSrc1At(p+vec2(0,1)),imageSrc1At(p+1),f.x)
+	return mix(a,b,f.y)
+}
+
+func storm(uv vec2) float {
+	p := clamp(uv,vec2(0.001),vec2(0.999))*imageSrc2Size()-0.5
+	f := fract(p)
+	p = floor(p)+0.5
+	a := mix(imageSrc2At(p).r,imageSrc2At(p+vec2(1,0)).r,f.x)
+	b := mix(imageSrc2At(p+vec2(0,1)).r,imageSrc2At(p+1).r,f.x)
+	return mix(a,b,f.y)
+}
+
+func hash(p vec2) float {
+	v := fract(p.xyx*vec3(0.1031,0.103,0.0973))
+	v += dot(v,v.yzx+33.33)
+	return fract((v.x+v.y)*v.z)
+}
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	p := dstPos.xy
+	uv := p/Resolution
+	t := Progress*6.2831853
+	aspect := Resolution.x/Resolution.y
+	// Frame the spire on the left. Keep the whole valley in a wide window.
+	width := max(1.02,1.31/aspect)
+	land := vec2(uv.x/width+0.006+0.064*(1-smoothstep(0.54,1.3,aspect)),1-(1.01-uv.y)*2/(width*aspect))
+	castle := ridge(land)
+	wind := vec2(0.024*sin(t),0.009*cos(t))
+	span := min(0.84,aspect*0.42)
+	cloud := storm(vec2(0.217+(uv.x-0.22)*span,0.034+0.88*uv.y)+wind)
+	sky := mix(Zenith.rgb,Veil.rgb,cloud)
+	sky = mix(sky,Horizon.rgb,smoothstep(0.43,0.98,cloud))
+	sky += Sun.rgb*(smoothstep(0.84,1,cloud)*0.4+0.11*uv.y)
+	col := sky*(1-castle.a)+castle.rgb
+	// Shafts through the cloud break. The lower bank of mist is independent
+	// of the upper layer so the ridge never shifts when the cloud cover moves.
+	ray := uv.x-0.18-uv.y*0.29
+	gates := storm(vec2(0.31+ray*0.55,0.55)+wind*1.6)
+	beam := exp(-ray*ray*16)*gates*gates*(1-smoothstep(0.38,0.95,uv.y))
+	col += Sun.rgb*(0.29*beam)
+	bank := storm(vec2(uv.x*0.73+0.12,uv.y*1.64-0.63)-wind*2.7)
+	fog := 0.21*bank*smoothstep(0.32,0.75,uv.y)*(1-smoothstep(0.77,0.95,uv.y))
+	col = mix(col,Veil.rgb,fog)
+	// The right edge of the portrait is open: keep it against the window.
+	h := min(0.96,aspect*0.93)
+	fig := vec2(1-(1.012-uv.x)*aspect/(0.8*h),1-(1.016-uv.y)/h)
+	if min(fig.x,fig.y) >= 0 {
+		// Only the loose ends of the hair move. No displacement at the diadem.
+		lock := smoothstep(0.60,0.97,fig.x)*smoothstep(0.13,0.29,fig.y)*(1-smoothstep(0.56,0.82,fig.y))
+		fig.y += lock*(0.006*sin(11*fig.x+8*fig.y-5*t)+0.004*sin(21*fig.y-3*t))
+		elf := regent(fig)
+		col = elf.rgb+col*(1-elf.a)
+		col += Sun.rgb*pow(elf.r,4)*(0.065+0.045*cos(3*t))
+	}
+	// Cold black point, warmer highlights. Lose the bottom edge in shadow.
+	col *= 1-0.53*smoothstep(0.78,1.05,uv.y)
+	col *= 1-0.36*smoothstep(0.34,0.72,length(uv-0.5))
+	col = max(vec3(0),col-0.026)*1.055 + Zenith.rgb*0.17
+	// Sparse cinders disappear at the top and bottom of each local cell.
+	g := p/(CellSize.y*4.8)
+	seed := hash(floor(g))
+	fl := fract(Progress*3+seed*19)
+	loc := fract(g)-vec2(0.21+0.58*fract(seed*17)+0.14*sin(t*4+seed*57),1-fl)
+	speck := exp(-dot(loc,loc)*5200)*sin(3.14159*fl)*smoothstep(0.52,1,seed)
+	col += Sun.rgb*speck*0.89
+	lift := mix(LightLift,FocusLightLift,Focused)
+	col += (mix(lift.x,lift.y,uv.y)+hash(p)-0.5)/255
+	return vec4(col*Light,1)
+}

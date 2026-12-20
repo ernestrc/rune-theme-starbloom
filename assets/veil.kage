@@ -1,0 +1,34 @@
+//kage:unit pixels
+
+// The wind pulls apart two layers of mist, uncovering the new workspace.
+package main
+
+var Progress float
+var Resolution vec2
+
+func hash(p vec2) float {
+	v := fract(p.xyx*vec3(0.1031,0.103,0.0973))
+	v += dot(v,v.yzx+33.33)
+	return fract((v.x+v.y)*v.z)
+}
+
+func haze(p vec2) float {
+	i := floor(p)
+	f := fract(p)
+	f *= f*(3-2*f)
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1),f.x),f.y)
+}
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	uv := dstPos.xy/Resolution
+	t := smoothstep(0,1,Progress)
+	p := uv*vec2(5,9)-vec2(t*1.6,t*0.6)
+	m := haze(p)*0.62+haze(p*2.7+t)*0.26+haze(p*6.2)*0.12
+	d := 1.94*t-0.48-uv.x*0.79-uv.y*0.21+0.54*(m-0.5)
+	if t <= 0 || d < -0.21 { return imageSrc1At(srcPos) }
+	if t >= 1 || d > 0.21 { return imageSrc0At(srcPos) }
+	k := smoothstep(-0.2,0.2,d)
+	col := mix(imageSrc1At(srcPos),imageSrc0At(srcPos),k)
+	silver := mix(vec3(0.47,0.63,0.76),vec3(0.97,0.88,0.73),smoothstep(0.5,0.85,m))
+	return mix(col,vec4(silver,1),k*(1-k)*1.58*m)
+}

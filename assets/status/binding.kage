@@ -1,0 +1,34 @@
+//kage:unit pixels
+
+// Recessed strip between the silver quills. The two painted extensions
+// cover the first six cells on either side before tapering to a hairline.
+package main
+
+var Resolution vec2
+var CellSize vec2
+var Focused float
+var Progress float
+var RightReserve float
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	uv := dstPos.xy/Resolution
+	edge := min(uv.y,1-uv.y)*34
+	x := min(dstPos.x,Resolution.x-dstPos.x)/CellSize.x
+	grain := fract(sin(dot(floor(dstPos.xy),vec2(0.797,11.31)))*3159.16)
+	t := Progress*6.2831853
+	light := exp(-0.19*abs(x-3))*(0.78+0.22*cos(t*2))
+	steel := mix(vec3(0.048,0.073,0.103),vec3(0.077,0.129,0.172),Focused)
+	steel += vec3(0.069,0.123,0.173)*light
+	steel += 0.04*(1-uv.y)+0.012*(grain-0.5)
+	steel *= 0.53+0.47*smoothstep(1,8,edge)
+	// Warm silver rolls into shadow between the two painted ends.
+	trim := vec3(0.49,0.48,0.45)*(0.58+0.28*Focused+0.14*cos(uv.x*13-t))
+	rim := 1-smoothstep(0.3,1.9,abs(edge-0.8))
+	steel = mix(steel,trim,rim*smoothstep(5,12,x))
+	// Leave the Agent gauge visible up to the shield. The editor keeps its
+	// five-column fade for long paths; the left edge stays unchanged.
+	reserve := 5.0
+	if uv.x > 0.5 && RightReserve > 0 { reserve = RightReserve }
+	alpha := max(1-smoothstep(1.6,4.2,edge),1-smoothstep(reserve-1,reserve,x))
+	return vec4(steel,1)*alpha
+}

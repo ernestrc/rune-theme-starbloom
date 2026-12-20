@@ -1,0 +1,200 @@
+//kage:unit pixels
+
+// The Astral Tide · Vesper
+// The only texture is Rune's live workspace. Everything above the waterline
+// is evaluated again at a reflected coordinate below it, including the lens.
+package main
+
+var Resolution vec2
+var CellSize vec2
+var Progress float
+
+const Turn = 6.28318530718
+
+func hash(p vec2) float {
+	v := fract(p.xyx*vec3(0.1031,0.1030,0.0973))
+	v += dot(v,v.yzx+33.33)
+	return fract((v.x+v.y)*v.z)
+}
+
+func noise(p vec2) float {
+	i := floor(p)
+	f := fract(p)
+	f *= f*(3-2*f)
+	a := mix(hash(i),hash(i+vec2(1,0)),f.x)
+	b := mix(hash(i+vec2(0,1)),hash(i+1),f.x)
+	return mix(a,b,f.y)
+}
+
+// Only warped pixels need filtering. Keep unwarped type pixel sharp.
+func glass(p vec2) vec4 {
+	p -= 0.5
+	f := fract(p)
+	p = floor(p)+0.5
+	a := mix(imageSrc0At(p),imageSrc0At(p+vec2(1,0)),f.x)
+	b := mix(imageSrc0At(p+vec2(0,1)),imageSrc0At(p+1),f.x)
+	return mix(a,b,f.y)
+}
+
+func hairline(d, width, aa float) float {
+	return 1-smoothstep(width-aa,width+aa,abs(d))
+}
+
+// Engraved graduations, eight tapered points, and a counter-rotating
+// setting of smaller stones. Dimensions are fractions of the lens radius.
+func orrery(p vec2, r, t, aa float) vec3 {
+	if r < 0.67 || r > 1.53 { return vec3(0) }
+	a := atan2(p.y,p.x)
+	angle := (a-t*0.25)/Turn
+	silver := vec3(0.69,0.85,0.96)
+	gilt := vec3(1,0.78,0.46)*(0.81+0.19*cos(2*a+t))
+	// Each division advances an integral number of notches per loop.
+	minor := abs(fract(96*angle+0.5)-0.5)*Turn/96
+	major := abs(fract(24*angle+0.5)-0.5)*Turn/24
+	ticks := hairline(minor,0.003,aa)*hairline(r-1.071,0.019,aa)
+	ticks += hairline(major,0.005,aa)*hairline(r-1.084,0.033,aa)
+	lines := hairline(r-1.036,0.0045,aa)+0.46*hairline(r-1.132,0.0034,aa)
+	light := gilt*(lines+0.68*ticks)
+	// Fine intersecting arcs between the compass points.
+	sector := (fract(angle*8+0.5)-0.5)*Turn/8
+	fold := r*vec2(cos(sector),abs(sin(sector)))
+	needle := abs(fold.x-1.15)*0.20+fold.y
+	edge := length(fold-vec2(1.63,0.45))-0.54
+	light += gilt*hairline(edge,0.004,aa)*smoothstep(1.11,1.16,r)
+	light += gilt*hairline(needle-0.054,0.005,aa)
+	light += silver*(1-smoothstep(0.004,0.036,needle))
+	light += silver*0.36*exp(-needle*24)*smoothstep(0.7,0.93,r)*(1-smoothstep(1.38,1.52,r))
+	// An inner ring of travelling cabochons and their reflections.
+	orbit := abs(fract((a+t*0.5)*12/Turn+0.5)-0.5)*Turn/12
+	stone := abs(r-0.88)+orbit*1.35
+	light += silver*(0.39*hairline(r-0.88,0.0035,aa)+0.74*hairline(stone-0.038,0.006,aa))
+	return light
+}
+
+// Borrow two strips of the displayed workspace for the inner inscription.
+// The engraving is made of local contrast, not raw brightness: a pale
+// wallpaper or a light editor should not turn into a solid white band.
+func script(p vec2, r, t float, origin vec2) float {
+	if r < 0.73 || r > 0.85 { return 0 }
+	angle := fract((atan2(p.y,p.x)-t)/Turn+0.25)
+	u := fract(angle*2)
+	v := (0.85-r)/0.12
+	row := floor(mix(0.28,0.56,step(0.5,angle))*Resolution.y/CellSize.y)
+	span := min(Resolution.x*0.94,CellSize.y*21)
+	point := origin+vec2(0.03*Resolution.x+u*span,CellSize.y*(row+v))
+	stroke := glass(point).rgb
+	nearby := imageSrc0At(point+CellSize*vec2(0.30,0.13)).rgb
+	contrast := dot(max(stroke-nearby,vec3(0)),vec3(0.25,0.65,0.10))
+	return contrast*smoothstep(0,0.06,min(u,1-u))*smoothstep(0,0.12,min(v,1-v))
+}
+
+// A sharp four-point core inside a soft halo. Each point has a different
+// offset, brightness and time of maximum light, with no flicker at wrap.
+func stars(p vec2, t float) float {
+	h := hash(floor(p))
+	q := abs(fract(p)-0.5+(fract(vec2(73,119)*h)-0.5)*0.74)
+	s := 0.5+0.5*sin(7*t+307*h)
+	d := dot(q,q)
+	core := exp(-d*3900)+0.19*exp(-d*290)
+	flare := (1-smoothstep(0,0.00072,q.x*q.y+0.054*d))*smoothstep(0.88,1,h)
+	return (core+flare)*h*h*(0.12+0.88*s)
+}
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	t := Turn*Progress
+	short := min(Resolution.x,Resolution.y)
+	cell := CellSize.y
+	ice := vec3(0.45,0.80,1)
+	gold := vec3(1,0.76,0.46)
+	px := dstPos.xy
+	uv := px/Resolution
+	// A figure eight, with enough clearance for the compass tips even in
+	// portrait windows. The lens returns to the same point and velocity.
+	radius := short*(0.188+0.011*cos(3*t))
+	centre := vec2(0.5*Resolution.x+(0.5*Resolution.x-1.56*radius)*sin(t-0.7),
+		Resolution.y*(0.39+0.036*sin(2*t)))
+	base := imageSrc0At(srcPos)
+	shore := Resolution.y*(0.755+0.021*sin(2*t+1))
+	depth := (px.y-shore)/Resolution.y
+	wave := 0.0
+	if depth > 0 {
+		// Long swells under fine, broken horizontal ripples. The two noise
+		// fields describe closed paths, not a texture that resets on a timer.
+		wind := vec2(sin(3*t),cos(3*t))
+		pool := vec2(px.x/short,depth)
+		swell := noise(pool*vec2(8,117)+wind)-0.5
+		ripple := noise(pool*vec2(37,405)-wind*1.6)-0.5
+		wave = 1.36*swell+0.76*ripple
+		px.y = shore-depth*Resolution.y*2.12
+		px += vec2(ripple*0.38,wave)*short*(0.004+0.14*depth)
+		px = clamp(px,vec2(0.5),Resolution-0.5)
+	}
+
+	p := (px-centre)/radius
+	r := length(p)
+	aa := 0.84/radius
+	ink := base
+	if r < 1 {
+		// Magnify real glyphs, easing to an exact 1:1 join at the rim.
+		b := 1-r*r
+		pLens := px-p*radius*(0.36*b*b)
+		ink = glass(srcPos+pLens-dstPos.xy)
+	} else if depth > 0 {
+		ink = glass(srcPos+px-dstPos.xy)
+	}
+	luma := dot(ink.rgb,vec3(0.25,0.65,0.10))
+	moon := 1-smoothstep(1-aa,1+aa,r)
+	// Keep the syntax colours; wash darker areas in indigo, not flat black.
+	sky := mix(ink.rgb,vec3(luma)*vec3(0.61,0.82,1),0.38)*0.53
+	sky += vec3(0.012,0.031,0.063)
+	// Luminous folds sweep through the lines. Bright strokes catch and
+	// amplify the moving light; the spaces between them stay dark.
+	x := (px.x-centre.x)/short
+	fold := px.y/Resolution.y-0.39+0.105*sin(4*x-2*t)+0.048*sin(9*x+3*t)
+	fold += 0.029*sin(14*x+t)
+	veil := exp(-abs(fold)*mix(7,38,step(0,fold)))
+	fibres := noise(vec2(64*x+sin(t),fold*3+cos(2*t)))
+	veil *= 0.6+0.4*fibres
+	sky += mix(vec3(0.13,0.30,0.48),vec3(0.26,0.20,0.47),0.5+0.5*sin(5*x+t))*veil*0.55
+	sky += ice*veil*luma*0.87
+	drift := vec2(cos(t),sin(t))
+	sky += gold*stars(px/(cell*2.9)+0.29*drift,t)*0.87
+	sky += ice*stars(px/(cell*1.05)-0.44*drift,-t)*0.59
+
+	// A glass eclipse. Warm light grazes one side while the opposite side
+	// catches a cold caustic. The magnified text is the face of the moon.
+	sun := vec2(cos(t-2.28),sin(t-2.28))
+	phase := dot(p,sun)/max(0.001,r)
+	limb := abs(r-1)
+	shine := 0.5+0.5*phase
+	if r < 1+aa {
+		// A second sky turns very slowly behind the magnified strokes.
+		z := vec2(dot(p,drift),dot(p,vec2(-drift.y,drift.x)))
+		mist := noise(z*3+0.4*sun)*noise(z*6-0.8*sun)
+		field := vec3(0.01,0.03,0.075)+vec3(0.08,0.14,0.26)*mist
+		field += ice*stars(z*4.6,t)*0.68
+		field += ink.rgb*vec3(0.91,1.02,1.12)
+		sky = mix(sky,field,moon*0.94)
+	}
+	// Give lettering and the etched edge contrast even over a bright pane.
+	sky *= 1-0.58*hairline(r-0.94,0.14,0.09)
+	sky += gold*script(p,r,t,srcPos-dstPos.xy)*0.88
+	sky += ice*(0.18*exp(-limb*3.6)+0.32*exp(-limb*22))
+	crescent := smoothstep(0.52,1,phase)*exp(-limb*10)
+	sky += gold*(0.68*crescent+0.31*exp(-length(p-sun)*5))
+	sky += mix(ice,gold,shine)*hairline(r-1,0.008,aa)
+	sky += orrery(p,r,t,aa)
+
+	if depth > 0 {
+		// Retain the lower editor and status area under the reflection.
+		// Break up the column of reflected light with the same wave field.
+		path := (px.x-centre.x)/radius
+		glitter := exp(-path*path*2.2)*smoothstep(0.22,0.68,wave)
+		sky *= vec3(0.50,0.70,0.86)*(0.82+0.32*wave)
+		sky += base.rgb*0.19+mix(ice,gold,shine)*glitter*0.70
+	}
+	sky += ice*exp(-abs(depth)*180)*(0.09+0.25*exp(-abs(p.x)))
+	sky *= 1-0.39*smoothstep(0.33,0.73,length(uv-0.5))
+	// Preserve window translucency and premultiplied alpha.
+	return vec4(min(vec3(base.a),sky),base.a)
+}
